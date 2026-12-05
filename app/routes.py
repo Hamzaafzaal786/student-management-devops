@@ -3,7 +3,6 @@ from flask import (
     Blueprint, render_template, request,
     redirect, url_for, flash, abort
 )
-
 from sqlite3 import IntegrityError
 from app.database import get_db
 
@@ -12,9 +11,9 @@ main = Blueprint("main", __name__)
 
 @main.route("/", methods=["GET", "POST"])
 def index():
-
     db = get_db()
 
+    # Add student
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip()
@@ -41,16 +40,35 @@ def index():
 
         return redirect(url_for("main.index"))
 
-    students = db.execute(
-        "SELECT * FROM students ORDER BY id DESC"
-    ).fetchall()
+    # Search students
+    search = request.args.get("search", "").strip()
 
-    return render_template("index.html", students=students)
+    if search:
+        search_value = f"%{search}%"
+
+        students = db.execute("""
+            SELECT * FROM students
+            WHERE name LIKE ?
+               OR email LIKE ?
+               OR registration_number LIKE ?
+            ORDER BY id DESC
+        """, (search_value, search_value, search_value)).fetchall()
+
+    else:
+        students = db.execute(
+            "SELECT * FROM students ORDER BY id DESC"
+        ).fetchall()
+
+    return render_template(
+        "index.html",
+        students=students,
+        search=search
+    )
 
 
+# Update student
 @main.route("/edit/<int:student_id>", methods=["GET", "POST"])
 def edit_student(student_id):
-
     db = get_db()
 
     student = db.execute(
@@ -96,9 +114,9 @@ def edit_student(student_id):
     return render_template("edit.html", student=student)
 
 
+# Delete student
 @main.route("/delete/<int:student_id>", methods=["POST"])
 def delete_student(student_id):
-
     db = get_db()
 
     db.execute(
@@ -107,7 +125,6 @@ def delete_student(student_id):
     )
 
     db.commit()
-
     flash("Student deleted successfully!", "success")
 
     return redirect(url_for("main.index"))
