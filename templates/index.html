@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1, h2 {
+            color: #243b64;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        button, .edit {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .edit {
+            background: #eab308;
+            color: black;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #243b64;
+            color: white;
+        }
+
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Student Management System</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>Add New Student</h2>
+
+    <form method="POST" action="/">
+        <input name="name" placeholder="Student Name" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="department" placeholder="Department" required>
+        <input name="registration_number"
+               placeholder="Registration Number" required>
+        <br>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <h2>All Students</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Registration No.</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for student in students %}
+        <tr>
+            <td>{{ student.id }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.department }}</td>
+            <td>{{ student.registration_number }}</td>
+
+            <td>
+                <a class="edit"
+                   href="{{ url_for('main.edit_student',
+                                    student_id=student.id) }}">
+                    Edit
+                </a>
+
+                <form method="POST"
+                      action="{{ url_for('main.delete_student',
+                                         student_id=student.id) }}"
+                      style="display:inline">
+
+                    <button type="submit"
+                            onclick="return confirm('Delete this student?')">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No students registered yet.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>
