@@ -1,0 +1,30 @@
+---
+- name: Configure Student Management System deployment
+  hosts: local
+  connection: local
+  gather_facts: false
+
+  vars:
+    project_dir: "/mnt/c/Users/wajiz.pk/Desktop/student-management-devops"
+    deploy_dir: "/mnt/c/Users/wajiz.pk/Desktop/student-management-devops/ansible/deployment"
+
+  tasks:
+    - name: Create deployment directory
+      ansible.builtin.file:
+        path: "{{ deploy_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy Docker Compose configuration
+      ansible.builtin.copy:
+        src: "{{ project_dir }}/docker-compose.yml"
+        dest: "{{ deploy_dir }}/docker-compose.yml"
+        mode: "0644"
+
+    - name: Create deployment environment configuration
+      ansible.builtin.copy:
+        dest: "{{ deploy_dir }}/deployment.env"
+        content: |
+          APP_NAME=Student Management System
+          APP_PORT=5000
+        mode: "0644"
